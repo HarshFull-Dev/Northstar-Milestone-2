@@ -12,8 +12,9 @@
 
 <body>
     <header
-        class="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e4ebed] bg-white/95 px-4 backdrop-blur md:px-[6vw] dark:border-[#283740] dark:bg-[#151f28]/95">
-        <a class="flex items-center gap-2 text-[20px] font-bold tracking-tight text-[#142a32] no-underline dark:text-[#ecf5f5]"
+        class="sticky top-0 z-20 border-b border-[#e4ebed] bg-white/95 px-4 backdrop-blur md:px-[6vw] dark:border-[#283740] dark:bg-[#151f28]/95">
+        <div class="flex max-w-7xl m-auto h-[68px] items-center justify-between">
+            <a class="flex items-center gap-2 text-[20px] font-bold tracking-tight text-[#142a32] no-underline dark:text-[#ecf5f5]"
             href="#">
             <span class="grid h-[34px] w-[34px] place-items-center rounded-[11px] bg-[#087e70] shadow-lg">
                 <img class="h-[22px] w-[22px]" src="./images/northstar-logo.svg" alt="">
@@ -40,7 +41,35 @@
             aria-label="Toggle dark mode">
             ◐
         </button>
+        </div>
     </header>
+    <main class="mx-auto w-full max-w-[1160px] px-3 pb-6 pt-6 sm:px-5 md:px-[26px] md:pt-[38px]">
+
+        <section
+            class="relative isolate mb-8 flex min-h-[220px] items-center justify-between overflow-hidden rounded-2xl bg-gradient-to-br from-[#102731] via-[#123f43] to-[#176a5e] px-5 py-7 text-white shadow-xl shadow-[#123e3d]/15 md:mb-10 md:min-h-[254px] md:rounded-[20px] md:px-12 md:py-9">
+            <div
+                class="pointer-events-none absolute -right-8 -top-28 -z-10 h-[330px] w-[330px] rounded-full border border-white/10 shadow-[0_0_0_32px_#d1fff50a,0_0_0_66px_#d1fff507] md:right-20 md:-top-52 md:h-[390px] md:w-[390px]">
+            </div>
+            <div>
+                <p class="mb-3 text-[10px] font-bold tracking-[1.8px] text-[#a4d3c4]">THE MARKET, MADE CLEAR</p>
+                <h1
+                    class="font-sans text-[34px] font-semibold leading-[1.08] tracking-[-1.3px] sm:text-[42px] md:text-[54px] md:tracking-[-2px]">
+                    Follow the numbers.<br><em class="not-italic text-[#c6f36d]">Find your signal.</em></h1>
+                <p class="mt-4 text-[12px] text-[#c1d4d0] md:text-[13px]">A calm little corner of the crypto market.</p>
+            </div>
+            <div
+                class="relative mr-1 grid h-[78px] w-[78px] shrink-0 rotate-[-10deg] place-items-center rounded-full border border-white/20 bg-[radial-gradient(circle_at_35%_28%,#c6f36d,#89ca66_42%,#398d75_82%)] text-[44px] text-[#143b36] shadow-xl sm:mr-3 sm:h-[104px] sm:w-[104px] sm:text-[58px] md:mr-10 md:h-[145px] md:w-[145px] md:text-[80px]">
+                ₿<span
+                    class="absolute -right-3 -top-1 grid h-8 w-8 rotate-[10deg] place-items-center rounded-full border-[3px] border-[#174843] bg-[#f5bd67] text-base font-bold text-[#173936] sm:h-9 sm:w-9 md:-right-4 md:top-2 md:h-[47px] md:w-[47px] md:border-[5px] md:text-2xl">↗</span>
+            </div>
+        </section>
+    </main>
+
+
+
+
+
+
     <script src="./js/app.js" defer></script>
 
 </body>
