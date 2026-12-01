@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="./js/tailwind.config.js"></script>
+</head>
+
+<body>
+    <header
+        class="sticky top-0 z-20 flex h-[68px] items-center justify-between border-b border-[#e4ebed] bg-white/95 px-4 backdrop-blur md:px-[6vw] dark:border-[#283740] dark:bg-[#151f28]/95">
+        <a class="flex items-center gap-2 text-[20px] font-bold tracking-tight text-[#142a32] no-underline dark:text-[#ecf5f5]"
+            href="#">
+            <span
+                class="grid h-[34px] w-[34px] place-items-center rounded-[11px] bg-[#087e70] shadow-lg">
+                <img class="h-[22px] w-[22px]" src="./images/northstar-logo.svg" alt="">
+            </span>
+            Northstar<span class="text-[#087e70]">.</span>
+        </a>
+
+        <nav class="flex items-center gap-1" aria-label="Main navigation">
+            <button
+                class="rounded-lg px-3 py-2 text-xs font-medium text-[#71828a] hover:bg-[#f4f7f7] hover:text-[#087e70] md:px-4 md:text-sm"
+                data-view="market">Markets</button>
+
+            <button
+                class="rounded-lg px-2 py-2 text-xs font-medium text-[#71828a] hover:bg-[#f4f7f7] hover:text-[#087e70] md:px-4 md:text-sm dark:hover:bg-[#202c34]"
+                data-view="watchlist">
+                Watchlist
+                <b id="watch-count"
+                    class="ml-1 rounded-full bg-[#f4f7f7] px-1.5 py-0.5 text-[10px] dark:bg-[#263740]">0</b>
+            </button>
+        </nav>
+
+        <button id="theme-toggle"
+            class="rounded-lg p-2 text-lg text-[#71828a] hover:bg-[#f4f7f7] dark:hover:bg-[#202c34]"
+            aria-label="Toggle dark mode">
+            ◐
+        </button>
+    </header>
+    <script src="./js/app.js" defer></script>
+
+</body>
+
+</html>
