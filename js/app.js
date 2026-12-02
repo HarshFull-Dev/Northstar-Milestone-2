@@ -25,4 +25,9 @@ document.querySelector('header').addEventListener("click" , event=>{
   if (button) setView(button.dataset.view);
 });
 
+//back button
+
+document.querySelector('#back').addEventListener('click', () => {
+  setView('market');
+});
 
