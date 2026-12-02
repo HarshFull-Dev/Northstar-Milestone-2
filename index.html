@@ -15,32 +15,32 @@
         class="sticky top-0 z-20 border-b border-[#e4ebed] bg-white/95 px-4 backdrop-blur md:px-[6vw] dark:border-[#283740] dark:bg-[#151f28]/95">
         <div class="flex max-w-7xl m-auto h-[68px] items-center justify-between">
             <a class="flex items-center gap-2 text-[20px] font-bold tracking-tight text-[#142a32] no-underline dark:text-[#ecf5f5]"
-            href="#">
-            <span class="grid h-[34px] w-[34px] place-items-center rounded-[11px] bg-[#087e70] shadow-lg">
-                <img class="h-[22px] w-[22px]" src="./images/northstar-logo.svg" alt="">
-            </span>
-            Northstar<span class="text-[#087e70]">.</span>
-        </a>
+                href="#">
+                <span class="grid h-[34px] w-[34px] place-items-center rounded-[11px] bg-[#087e70] shadow-lg">
+                    <img class="h-[22px] w-[22px]" src="./images/northstar-logo.svg" alt="">
+                </span>
+                Northstar<span class="text-[#087e70]">.</span>
+            </a>
 
-        <nav class="flex items-center gap-1" aria-label="Main navigation">
-            <button
-                class="rounded-lg px-3 py-2 text-xs font-medium text-[#71828a] hover:bg-[#f4f7f7] hover:text-[#087e70] md:px-4 md:text-sm"
-                data-view="market">Markets</button>
+            <nav class="flex items-center gap-1" aria-label="Main navigation">
+                <button
+                    class="rounded-lg px-3 py-2 text-xs font-medium text-[#71828a] hover:bg-[#f4f7f7] hover:text-[#087e70] md:px-4 md:text-sm"
+                    data-view="market">Markets</button>
 
-            <button
-                class="rounded-lg px-2 py-2 text-xs font-medium text-[#71828a] hover:bg-[#f4f7f7] hover:text-[#087e70] md:px-4 md:text-sm dark:hover:bg-[#202c34]"
-                data-view="watchlist">
-                Watchlist
-                <b id="watch-count"
-                    class="ml-1 rounded-full bg-[#f4f7f7] px-1.5 py-0.5 text-[10px] dark:bg-[#263740]">0</b>
+                <button
+                    class="rounded-lg px-2 py-2 text-xs font-medium text-[#71828a] hover:bg-[#f4f7f7] hover:text-[#087e70] md:px-4 md:text-sm dark:hover:bg-[#202c34]"
+                    data-view="watchlist">
+                    Watchlist
+                    <b id="watch-count"
+                        class="ml-1 rounded-full bg-[#f4f7f7] px-1.5 py-0.5 text-[10px] dark:bg-[#263740]">0</b>
+                </button>
+            </nav>
+
+            <button id="theme-toggle"
+                class="rounded-lg p-2 text-lg text-[#71828a] hover:bg-[#f4f7f7] dark:hover:bg-[#202c34]"
+                aria-label="Toggle dark mode">
+                ◐
             </button>
-        </nav>
-
-        <button id="theme-toggle"
-            class="rounded-lg p-2 text-lg text-[#71828a] hover:bg-[#f4f7f7] dark:hover:bg-[#202c34]"
-            aria-label="Toggle dark mode">
-            ◐
-        </button>
         </div>
     </header>
     <main class="mx-auto w-full max-w-[1160px] px-3 pb-6 pt-6 sm:px-5 md:px-[26px] md:pt-[38px]">
@@ -62,6 +62,55 @@
                 ₿<span
                     class="absolute -right-3 -top-1 grid h-8 w-8 rotate-[10deg] place-items-center rounded-full border-[3px] border-[#174843] bg-[#f5bd67] text-base font-bold text-[#173936] sm:h-9 sm:w-9 md:-right-4 md:top-2 md:h-[47px] md:w-[47px] md:border-[5px] md:text-2xl">↗</span>
             </div>
+        </section>
+        <section id="market-view" class="view">
+            <div class="mb-4 flex items-end justify-between gap-3">
+                <div>
+                    <p class="mb-2 text-[10px] font-bold tracking-[1.8px] text-[#6e8d8b]">
+                        LIVE SNAPSHOT
+                    </p>
+                    <h2 class="text-[25px] font-semibold tracking-tight md:text-[29px]">
+                        Top coins
+                    </h2>
+                </div>
+
+                <button id="refresh" type="button"
+                    class="rounded-lg bg-[#142a32] px-3 py-2.5 text-xs font-bold text-white hover:bg-[#076558] md:px-4">
+                    ↻ Refresh prices
+                </button>
+            </div>
+
+            <div class="mb-4 flex flex-wrap gap-2.5">
+                <label
+                    class="flex min-h-[46px] basis-full items-center gap-2.5 rounded-[10px] border border-[#e4ebed] bg-white px-3.5 text-[#71828a] focus-within:border-[#087e70] sm:flex-1">
+                    <span aria-hidden="true">⌕</span>
+                    <input id="search" type="search" placeholder="Search any coin…"
+                        class="w-full bg-transparent py-3 text-[13px] text-[#142a32] outline-none">
+                </label>
+
+                <label class="min-w-0 flex-1">
+                    <span class="sr-only">Sort coins by</span>
+                    <select id="sort"
+                        class="min-h-[43px] w-full rounded-[10px] border border-[#e4ebed] bg-white px-3 text-xs text-[#142a32]">
+                        <option value="market_cap">Market cap</option>
+                        <option value="current_price">Price</option>
+                        <option value="change_24h">24h change</option>
+                    </select>
+                </label>
+
+                <label class="min-w-0 flex-1">
+                    <span class="sr-only">Sort direction</span>
+                    <select id="direction"
+                        class="min-h-[43px] w-full rounded-[10px] border border-[#e4ebed] bg-white px-3 text-xs text-[#142a32]">
+                        <option value="desc">High to low</option>
+                        <option value="asc">Low to high</option>
+                    </select>
+                </label>
+            </div>
+
+            <p id="status" class="min-h-5 pb-2 text-[11px] text-[#71828a]" aria-live="polite"></p>
+            <div id="search-results" class="mb-3 grid gap-2"></div>
+            <div id="coin-list" class="overflow-hidden rounded-[13px] border border-[#e4ebed] bg-white shadow-sm"></div>
         </section>
     </main>
 
