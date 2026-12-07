@@ -122,22 +122,16 @@ loadCoin()
 
 
 
-// WATCHLIST: read saved cards
+//watch-list section
+
 const watchList = document.querySelector('#watch-list');
 const watchEmpty = document.querySelector('#watch-empty');
 const watchCount = document.querySelector('#watch-count');
 
+// Saved coins exist only while this page is open
 let savedCards = [];
 
-try {
-  savedCards = JSON.parse(
-    localStorage.getItem('northstar-watchlist-cards') || '[]'
-  );
-} catch {
-  savedCards = [];
-}
-
-// Show saved cards in the Watchlist view
+// Show saved cards
 function renderWatchlist() {
   watchList.replaceChildren();
 
@@ -154,7 +148,7 @@ function renderWatchlist() {
   watchCount.textContent = savedCards.length;
 }
 
-// Add a star to each coin card
+// Add a star to each market card
 function addStarButtons() {
   coinList.querySelectorAll('article').forEach(card => {
     const title = card.querySelector('h3');
@@ -162,25 +156,24 @@ function addStarButtons() {
 
     if (!title || !symbol || card.querySelector('[data-watch-key]')) return;
 
-    const name = title.textContent.trim();
-    const coinSymbol = symbol.textContent.trim();
-    const key = `${name}-${coinSymbol}`.toLowerCase();
+    const key =
+      `${title.textContent.trim()}-${symbol.textContent.trim()}`.toLowerCase();
 
     card.classList.add('relative', 'pr-14');
 
     const star = document.createElement('button');
     star.type = 'button';
     star.dataset.watchKey = key;
-    star.setAttribute('aria-label', 'Add or remove from watchlist');
     star.className =
       'absolute right-3 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center text-xl text-orange-500';
-    star.textContent = savedCards.some(coin => coin.key === key) ? '★' : '☆';
+    star.setAttribute('aria-label', 'Add or remove from watchlist');
+    star.textContent = '☆';
 
     card.append(star);
   });
 }
 
-// Add stars when the API puts coin cards on the page
+// Add stars when API cards appear
 const cardObserver = new MutationObserver(addStarButtons);
 cardObserver.observe(coinList, { childList: true });
 addStarButtons();
@@ -205,13 +198,6 @@ document.addEventListener('click', event => {
     });
   }
 
-  localStorage.setItem(
-    'northstar-watchlist-cards',
-    JSON.stringify(savedCards)
-  );
-
-  renderWatchlist();
-
   document.querySelectorAll('[data-watch-key]').forEach(button => {
     const isSaved = savedCards.some(
       coin => coin.key === button.dataset.watchKey
@@ -219,7 +205,234 @@ document.addEventListener('click', event => {
 
     button.textContent = isSaved ? '★' : '☆';
   });
+
+  renderWatchlist();
 });
 
-// Set the saved count when the page opens
+// Set the count and empty message when the page opens
 renderWatchlist();
+
+
+
+// COIN DETAILS: format the numbers
+function formatDetailMoney(value) {
+  return '$' + Number(value || 0).toLocaleString('en-US', {
+    maximumFractionDigits: Number(value) < 1 ? 6 : 2
+  });
+}
+
+function formatDetailCompact(value) {
+  return '$' + Number(value || 0).toLocaleString('en-US', {
+    notation: 'compact',
+    maximumFractionDigits: 2
+  });
+}
+
+// Make one information box
+function makeDetailStat(label, value, valueColor = '') {
+  const box = document.createElement('div');
+  box.className = 'rounded-xl bg-[#f4f7f7] p-4 dark:bg-[#0d141b]';
+
+  const labelText = document.createElement('p');
+  labelText.className = 'text-xs text-[#71828a]';
+  labelText.textContent = label;
+
+  const valueText = document.createElement('p');
+  valueText.className =
+    `mt-2 text-sm font-semibold text-[#142a32] dark:text-white ${valueColor}`;
+  valueText.textContent = value;
+
+  box.append(labelText, valueText);
+  return box;
+}
+
+// Load and show the clicked coin's details
+let detailRequestNumber = 0;
+
+async function openCoinDetails(name, symbol) {
+  const thisRequest = ++detailRequestNumber;
+  const detailArea = document.querySelector('#detail');
+
+  setView('detail');
+
+  detailArea.innerHTML = `
+    <div class="animate-pulse rounded-2xl border border-[#e4ebed] bg-white p-6 dark:border-[#283740] dark:bg-[#151f28]">
+      Loading coin details…
+    </div>
+  `;
+
+  try {
+    // Find this coin's API ID
+    const searchResponse = await fetch(
+      `https://api.coinpaprika.com/v1/search/?q=${encodeURIComponent(name)}&c=currencies&limit=10`
+    );
+
+    if (!searchResponse.ok) {
+      throw new Error('Could not search for this coin.');
+    }
+
+    const searchData = await searchResponse.json();
+
+    const match = (searchData.currencies || []).find(coin =>
+      coin.name.toLowerCase() === name.toLowerCase() &&
+      coin.symbol.toLowerCase() === symbol.toLowerCase()
+    );
+
+    if (!match) {
+      throw new Error('Coin details were not found.');
+    }
+
+    // Get the description and current market numbers
+    const [coinResponse, tickerResponse] = await Promise.all([
+      fetch(`https://api.coinpaprika.com/v1/coins/${match.id}`),
+      fetch(`https://api.coinpaprika.com/v1/tickers/${match.id}?quotes=USD`)
+    ]);
+
+    if (!coinResponse.ok || !tickerResponse.ok) {
+      throw new Error('Could not load this coin’s details.');
+    }
+
+    const [coin, ticker] = await Promise.all([
+      coinResponse.json(),
+      tickerResponse.json()
+    ]);
+
+    // Ignore the response if another coin was clicked afterward
+    if (thisRequest !== detailRequestNumber) return;
+
+    const quote = ticker.quotes.USD;
+    const change = Number(quote.percent_change_24h || 0);
+
+    // Build the detail card
+    const card = document.createElement('article');
+    card.className =
+      'overflow-hidden rounded-2xl border border-[#e4ebed] bg-white shadow-sm dark:border-[#283740] dark:bg-[#151f28]';
+
+    // Coin logo, name, symbol, and rank
+    const heading = document.createElement('div');
+    heading.className =
+      'flex items-center gap-4 border-b border-[#e4ebed] p-5 dark:border-[#283740] sm:p-7';
+
+    const logo = document.createElement('img');
+    logo.className =
+      'h-14 w-14 rounded-full border border-[#e4ebed] object-contain p-1';
+    logo.src =
+      coin.logo || `https://static.coinpaprika.com/coin/${match.id}/logo.png`;
+    logo.alt = `${symbol} logo`;
+
+    logo.addEventListener('error', () => {
+      const fallback = document.createElement('span');
+      fallback.className =
+        'grid h-14 w-14 place-items-center rounded-full bg-[#e7f5f1] font-bold text-[#087e70]';
+      fallback.textContent = symbol.slice(0, 3).toUpperCase();
+      logo.replaceWith(fallback);
+    }, { once: true });
+
+    const titleBox = document.createElement('div');
+
+    const title = document.createElement('h2');
+    title.className = 'text-2xl font-bold text-[#142a32] dark:text-white';
+    title.textContent = coin.name;
+
+    const symbolText = document.createElement('p');
+    symbolText.className = 'mt-1 text-sm text-[#71828a]';
+    symbolText.textContent =
+      `${symbol.toUpperCase()} · Rank #${ticker.rank || '—'}`;
+
+    titleBox.append(title, symbolText);
+    heading.append(logo, titleBox);
+
+    // Price and other coin information
+    const stats = document.createElement('div');
+    stats.className = 'grid grid-cols-2 gap-3 p-5 sm:grid-cols-3 sm:p-7';
+
+    stats.append(
+      makeDetailStat('Price', formatDetailMoney(quote.price)),
+      makeDetailStat(
+        '24h change',
+        `${change.toFixed(2)}%`,
+        change >= 0 ? 'text-green-600' : 'text-red-600'
+      ),
+      makeDetailStat('Market cap', formatDetailCompact(quote.market_cap)),
+      makeDetailStat('24h volume', formatDetailCompact(quote.volume_24h)),
+      makeDetailStat(
+        'Circulating supply',
+        `${Number(ticker.circulating_supply || 0).toLocaleString('en-US')} ${symbol.toUpperCase()}`
+      ),
+      makeDetailStat('Rank', `#${ticker.rank || '—'}`)
+    );
+
+    // Coin description
+    const about = document.createElement('div');
+    about.className =
+      'border-t border-[#e4ebed] p-5 dark:border-[#283740] sm:p-7';
+
+    const aboutTitle = document.createElement('h3');
+    aboutTitle.className = 'mb-2 font-bold text-[#142a32] dark:text-white';
+    aboutTitle.textContent = `About ${coin.name}`;
+
+    const description = document.createElement('p');
+    description.className = 'text-sm leading-6 text-[#71828a]';
+    description.textContent =
+      coin.description || 'No description is available.';
+
+    about.append(aboutTitle, description);
+    card.append(heading, stats, about);
+    detailArea.replaceChildren(card);
+  } catch (error) {
+    if (thisRequest === detailRequestNumber) {
+      detailArea.textContent = `Could not load coin details. ${error.message}`;
+      console.error(error);
+    }
+  }
+}
+
+// Make coin names clickable in Market and Watchlist
+function styleCoinNames() {
+  document
+    .querySelectorAll('#coin-list h3, #watch-list h3')
+    .forEach(title => {
+      title.classList.add('cursor-pointer', 'hover:text-[#087e70]');
+      title.dataset.detailName = title.textContent.trim();
+      title.dataset.detailSymbol =
+        title.closest('article')?.querySelector('p')?.textContent.trim() || '';
+      title.tabIndex = 0;
+    });
+}
+
+// Apply the clickable style to cards when they appear
+const detailTitleObserver = new MutationObserver(styleCoinNames);
+
+detailTitleObserver.observe(coinList, { childList: true });
+detailTitleObserver.observe(
+  document.querySelector('#watch-list'),
+  { childList: true }
+);
+
+styleCoinNames();
+
+// Open details when a coin name is clicked
+document.addEventListener('click', event => {
+  const title = event.target.closest('[data-detail-name]');
+
+  if (title) {
+    openCoinDetails(
+      title.dataset.detailName,
+      title.dataset.detailSymbol
+    );
+  }
+});
+
+// Also open details when the focused coin name is pressed
+document.addEventListener('keydown', event => {
+  const title = event.target.closest('[data-detail-name]');
+
+  if (title && (event.key === 'Enter' || event.key === ' ')) {
+    event.preventDefault();
+
+    openCoinDetails(
+      title.dataset.detailName,
+      title.dataset.detailSymbol
+    );
+  }
+});
