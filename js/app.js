@@ -362,6 +362,8 @@ async function openCoinDetails(name, symbol) {
       makeDetailStat('Rank', `#${ticker.rank || '—'}`)
     );
 
+    
+
     // Coin description
     const about = document.createElement('div');
     about.className =
@@ -435,4 +437,95 @@ document.addEventListener('keydown', event => {
       title.dataset.detailSymbol
     );
   }
+});
+
+
+
+
+
+
+
+
+// SEARCH: find the search HTML elements
+const searchInput = document.querySelector('#search');
+const searchResults = document.querySelector('#search-results');
+
+let searchTimer;
+let searchNumber = 0;
+
+searchResults.classList.add('hidden');
+
+// Ask the API for coins matching the search
+async function searchCoins(query, thisSearch) {
+  try {
+    const response = await fetch(
+      `https://api.coinpaprika.com/v1/search/?q=${encodeURIComponent(query)}&c=currencies&limit=8`
+    );
+
+    if (!response.ok) {
+      throw new Error('The search request failed.');
+    }
+
+    const data = await response.json();
+
+    // Ignore results from an older search
+    if (thisSearch !== searchNumber) return;
+
+    searchResults.replaceChildren();
+
+    const coins = data.currencies || [];
+
+    if (coins.length === 0) {
+      searchResults.textContent = 'No coins found.';
+      return;
+    }
+
+    coins.forEach(coin => {
+      const result = document.createElement('button');
+      result.type = 'button';
+      result.className =
+        'rounded-xl border border-[#e4ebed] bg-white p-4 text-left text-sm hover:border-[#087e70] dark:border-[#283740] dark:bg-[#151f28]';
+
+      // The detail code uses these to open this coin
+      result.dataset.detailName = coin.name;
+      result.dataset.detailSymbol = coin.symbol;
+      result.textContent = `${coin.name} (${coin.symbol})`;
+
+      searchResults.append(result);
+    });
+
+    statusMessage.textContent = 'Search results';
+  } catch (error) {
+    if (thisSearch === searchNumber) {
+      searchResults.textContent = 'Search failed. Please try again.';
+      console.error(error);
+    }
+  }
+}
+
+// Search when the user types
+searchInput.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+
+  const query = searchInput.value.trim();
+  const thisSearch = ++searchNumber;
+
+  if (!query) {
+    searchResults.replaceChildren();
+    searchResults.classList.add('hidden');
+    coinList.classList.remove('hidden');
+    statusMessage.textContent = '';
+    return;
+  }
+
+  coinList.classList.add('hidden');
+  searchResults.classList.remove('hidden');
+  statusMessage.textContent = 'Searching…';
+
+  searchResults.innerHTML =
+    '<div class="h-12 animate-pulse rounded-xl bg-slate-200"></div>'.repeat(3);
+
+  searchTimer = setTimeout(() => {
+    searchCoins(query, thisSearch);
+  }, 350);
 });
