@@ -362,7 +362,7 @@ async function openCoinDetails(name, symbol) {
       makeDetailStat('Rank', `#${ticker.rank || '—'}`)
     );
 
-    
+
 
     // Coin description
     const about = document.createElement('div');
@@ -528,4 +528,86 @@ searchInput.addEventListener('input', () => {
   searchTimer = setTimeout(() => {
     searchCoins(query, thisSearch);
   }, 350);
+});
+
+
+
+
+
+// SORTING: find the two dropdowns
+const sortSelect = document.querySelector('#sort');
+const directionSelect = document.querySelector('#direction');
+
+// Read a number from a coin card
+function getSortValue(card, field) {
+  const metricCells = card.querySelectorAll('.grid-cols-2 > p');
+
+  const cellNumber = {
+    current_price: 0,
+    change_24h: 1,
+    market_cap: 2
+  }[field];
+
+  let text = metricCells[cellNumber]?.textContent || '0';
+
+  text = text
+    .replace(/Price|24h change|Market cap|24h volume/gi, '')
+    .replace(/[$,%\s,]/g, '');
+
+  const match = text.match(/(-?\d+(?:\.\d+)?)([KMBT])?/i);
+
+  if (!match) return 0;
+
+  const multipliers = {
+    K: 1_000,
+    M: 1_000_000,
+    B: 1_000_000_000,
+    T: 1_000_000_000_000
+  };
+
+  const number = Number(match[1]);
+  const multiplier = multipliers[(match[2] || '').toUpperCase()] || 1;
+
+  return number * multiplier;
+}
+
+// Put the cards in the selected order
+function sortMarketCards() {
+  const cards = [...coinList.querySelectorAll('article')];
+  const field = sortSelect.value;
+  const direction = directionSelect.value === 'asc' ? 1 : -1;
+
+  cards.sort((cardA, cardB) => {
+    return (
+      getSortValue(cardA, field) - getSortValue(cardB, field)
+    ) * direction;
+  });
+
+  coinList.replaceChildren(...cards);
+}
+
+// Re-sort when either dropdown changes
+sortSelect.addEventListener('change', sortMarketCards);
+directionSelect.addEventListener('change', sortMarketCards);
+
+
+
+
+
+
+
+
+
+// REFRESH: find the refresh button
+const refreshButton = document.querySelector('#refresh');
+
+// Load coin prices again when clicked
+refreshButton.addEventListener('click', async () => {
+  refreshButton.disabled = true;
+  refreshButton.textContent = 'Refreshing…';
+
+  await loadCoin();
+
+  refreshButton.disabled = false;
+  refreshButton.textContent = '↻ Refresh prices';
 });
