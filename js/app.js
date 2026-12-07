@@ -62,7 +62,7 @@ async function loadCoin() {
         : 'text-red-600';
 
       return `
-  <article class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b border-[#e4ebed] px-3 py-3 last:border-0 hover:bg-[#f8fbfa] dark:border-[#283740] md:grid-cols-[minmax(220px,1.6fr)_repeat(4,minmax(100px,1fr))] md:gap-4 md:px-5">
+  <article class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 border-b px-3 py-3 last:border-0 hover:bg-[#f8fbfa] dark:border-[#283740] md:grid-cols-[minmax(220px,1.6fr)_repeat(4,minmax(100px,1fr))] md:gap-4 md:px-5 border border-[#e4ebed] bg-white rounded-2xl shadow-sm">
 
     <div class="mb-4 flex items-center gap-3 md:mb-0">
       <span class="text-sm text-gray-500">#${coin.rank}</span>
@@ -610,4 +610,23 @@ refreshButton.addEventListener('click', async () => {
 
   refreshButton.disabled = false;
   refreshButton.textContent = '↻ Refresh prices';
+});
+
+
+
+// DARK MODE: find the theme button
+const themeToggle = document.querySelector('#theme-toggle');
+
+// Give the page its light and dark background colors
+document.body.classList.add(
+  'bg-[#f4f7f7]',
+  'text-[#142a32]',
+  'transition-colors',
+  'dark:bg-[#0d141b]',
+  'dark:text-[#ecf5f5]'
+);
+
+// Switch themes when the button is clicked
+themeToggle.addEventListener('click', () => {
+  document.documentElement.classList.toggle('dark');
 });
